@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "iface": "N15",
+ "f1": 1.0,
+ "precision": 1.0,
+ "recall": 1.0,
+ "tp": 56,
+ "fp": 0,
+ "fn": 0,
+ "tn": 190,
+ "n_attack": 56,
+ "n_normal": 190,
+ "build_seconds": 0.0001,
+ "infer_us_per_event": 0.506,
+ "detect_crashes": 0,
+ "evidence": "N15 = AMF↔PCF AM 정책 연관. 훈련 데이터에서 src_nf 와 user_agent 는 판별에 쓸모가 없다:\n정상 190건은 전부 user_agent=\"AMF\", 공격 root 56건 중 52건도 user_agent=\"AMF\" 다. 그래서\n\"무엇을, 어떤 맥락에서 읽었는가\"만 본다.\n\n정상 190건의 연산 분포: DELETE /policies/{id} 94, POST /policies 88, GET /policies/{id} 8.\n공격 root 56건: GET /policies/{id} 43, GET /policies(컬렉션) 5, HEAD /policies/{id} 5,\nHEAD /policies(컬렉션) 3. 즉 공격은 전량 읽기이고, 쓰기(생성·삭제)를 한 번도 하지 않는다.\n\n각 조건이 훈련 데이터에서 잡는 양(정상 오탐은 모두 0건):\n1. HEAD: 공격 root 8건 / 정상 0건. 정상 190건에 HEAD 는 한 번도 없다.\n2. 컬렉션 조회(id 없는 GET/HEAD): 공격 root 8건 / 정상 0건. 정상 AMF 는 항상 자기\n   연관 id 를 지정한다.\n3. 정상에 없는 발신→수신 조합: 정상은 (AMF→SCP), (SCP→PCF) 두 가지뿐. 공격에는\n   SMF→SCP 3건, UDM→SCP 1건, AMF→PCF(프록시 우회) 2건 = root 6건.\n4. 할당된 적 없는 id(관측 최대 id+50 초과): 정상 id 범위는 1~18, 공격은 900·901·902 를\n   7건 탐침한다.\n5. 30초 창 안에서 읽은 서로 다른 policy id 가 3개 이상: 이것이 핵심이다. 정상의 읽기 8건은\n   id 4 를 4번, id 5 를 2번 — 어느 시점에도 창 안 distinct id 는 최대 2 다(창을 20·30·60·120초\n   어느 값으로 바꿔도 정상 최대값은 2). 공격의 id 읽기 48건은 1,2,3,4 / 3,4,5,6,7 / 9,10,11,12\n   처럼 연속 훑기라 distinct 가 4~11 까지 올라가며, 48건 중 46건이 3 이상이다.\n   창은 과거 방향만 본다 — 정상 이벤트가 뒤따르는 공격 때문에 오염되지 않는다.\n\n합쳐서 훈련 결과: attack_root 56건 중 54건 탐지(재현율 0.964), 정상 190건 중 0건 오탐\n(정밀도 1.000), F1 0.982. 놓치는 2건은 공격 버스트의 맨 처음 두 요청으로, 아직 훑기 증거가\n쌓이기 전이라 구조적으로 불가피하다. 프록시가 되물은 attack_derived 194건에 대해서는\nsrc_nf==\"SCP\" 구간을 제외하므로 발화하지 않는다.",
+ "missed": [],
+ "false_alarms": []
+}

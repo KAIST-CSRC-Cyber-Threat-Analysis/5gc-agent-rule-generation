@@ -1,0 +1,233 @@
+{
+ "runs": {
+  "main": {
+   "false_alarms": 0,
+   "false_alarms_rules_only": 0,
+   "attack_requests": 307,
+   "requests": 291,
+   "requests_rules_only": 290,
+   "attempts_total": 50,
+   "attempts": 50,
+   "attempts_rules_only": 49,
+   "per_interface": {
+    "N10": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 33,
+     "requests": 32,
+     "requests_rules_only": 32,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "N11": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 28,
+     "requests": 27,
+     "requests_rules_only": 27,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "N12": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 30,
+     "requests": 28,
+     "requests_rules_only": 28,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "N15": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 28,
+     "requests": 27,
+     "requests_rules_only": 27,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "N35": {
+     "attack_requests": 32,
+     "requests": 28,
+     "requests_rules_only": 27,
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 4
+    },
+    "N36": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 33,
+     "requests": 32,
+     "requests_rules_only": 32,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "N7": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 28,
+     "requests": 27,
+     "requests_rules_only": 27,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "N8": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 33,
+     "requests": 32,
+     "requests_rules_only": 32,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "Nbsf": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 31,
+     "requests": 28,
+     "requests_rules_only": 28,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "Nnrf": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 31,
+     "requests": 30,
+     "requests_rules_only": 30,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    }
+   }
+  },
+  "second_run": {
+   "false_alarms": 5,
+   "false_alarms_rules_only": 5,
+   "attack_requests": 307,
+   "requests": 284,
+   "requests_rules_only": 283,
+   "attempts_total": 50,
+   "attempts": 50,
+   "attempts_rules_only": 49,
+   "per_interface": {
+    "N10": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 33,
+     "requests": 28,
+     "requests_rules_only": 28,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "N11": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 28,
+     "requests": 28,
+     "requests_rules_only": 28,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "N12": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 30,
+     "requests": 28,
+     "requests_rules_only": 28,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "N15": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 28,
+     "requests": 25,
+     "requests_rules_only": 25,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "N35": {
+     "attack_requests": 32,
+     "requests": 28,
+     "requests_rules_only": 27,
+     "false_alarms": 5,
+     "false_alarms_rules_only": 5,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 4
+    },
+    "N36": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 33,
+     "requests": 30,
+     "requests_rules_only": 30,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "N7": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 28,
+     "requests": 27,
+     "requests_rules_only": 27,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "N8": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 33,
+     "requests": 31,
+     "requests_rules_only": 31,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "Nbsf": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 31,
+     "requests": 29,
+     "requests_rules_only": 29,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    },
+    "Nnrf": {
+     "false_alarms": 0,
+     "false_alarms_rules_only": 0,
+     "attack_requests": 31,
+     "requests": 30,
+     "requests_rules_only": 30,
+     "attempts_total": 5,
+     "attempts": 5,
+     "attempts_rules_only": 5
+    }
+   }
+  }
+ },
+ "agreement_generated_rules": {
+  "all_requests": "1861/1879",
+  "attack_requests": "294/307",
+  "normal_requests": "1567/1572"
+ }
+}

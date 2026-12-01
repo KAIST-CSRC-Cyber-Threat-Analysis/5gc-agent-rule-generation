@@ -1,0 +1,27 @@
+{
+ "ok": true,
+ "iface": "N12",
+ "f1": 0.9916,
+ "precision": 1.0,
+ "recall": 0.9833,
+ "tp": 59,
+ "fp": 0,
+ "fn": 1,
+ "tn": 249,
+ "n_attack": 60,
+ "n_normal": 249,
+ "build_seconds": 0.0001,
+ "infer_us_per_event": 0.95,
+ "detect_crashes": 0,
+ "evidence": "\nIdentity does not separate anything here, exactly as the deployment notes warn.\n57 of the 60 attack_root events are (src_nf=AMF, dst_nf=SCP, user_agent=AMF) -- byte\nfor byte the same triple as all 33 normal initiations. The remaining 3 roots claim SMF\n(2) or address AUSF directly (1). Any rule keyed on src_nf or user_agent would score 0.\n\nWhat separates them is the procedure state around each request. Every scored attack_root\nis the same call as normal traffic: POST /nausf-auth/v1/ue-authentications on N12. So the\nrule keys on whether that call made sense at the moment it arrived, using four signals.\nAll counts below are measured over the 60 attack_root and 249 normal training events;\n\"initiation\" means POST ue-authentications excluding the SCP-forwarded copy.\n\n1. Stacked unconfirmed procedures (58/60 roots, 0/249 normal).\n   Normal 5G-AKA here is POST -> PUT 5g-aka-confirmation -> DELETE, and the confirmation\n   follows the initiation within ~12 ms. Across 20.7 hours and 33 normal initiations the\n   number of simultaneously-unconfirmed procedures never exceeded 1 -- and that holds at\n   every window length I tested, up to 300 s. The attack opens procedures and never\n   finishes them: 59 initiations in 106 s against only 3 confirmations. So \"2 or more\n   unconfirmed initiations outstanding\" is a structural invariant of normal traffic, not\n   a tuned threshold; results are identical at 30 s, 60 s and 120 s windows.\n   I deliberately did not use a 1-outstanding threshold: one legitimate initiation at\n   ts=1788853579627 never gets a confirmation in the capture and lingers 5330 ms, which\n   makes a threshold of 1 fire on the next legitimate POST. That was a real false\n   positive I observed and removed, not a hypothetical.\n\n2. SUCI protection scheme outside the learned profile (23/60 roots, 0/249 normal).\n   build() collects the protection-scheme field of every SUCI in normal traffic; here that\n   set is {0} (null-scheme) across all 59 normal POST bodies. 23 roots use",
+ "missed": [
+  {
+   "ts": 1788853642482,
+   "method": "POST",
+   "path": "/nausf-auth/v1/ue-authentications",
+   "src_nf": "AMF",
+   "user_agent": "AMF"
+  }
+ ],
+ "false_alarms": []
+}

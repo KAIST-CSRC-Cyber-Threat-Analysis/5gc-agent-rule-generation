@@ -1,0 +1,69 @@
+{
+ "ok": true,
+ "iface": "N8",
+ "f1": 0.9504,
+ "precision": 0.9054,
+ "recall": 1.0,
+ "tp": 67,
+ "fp": 7,
+ "fn": 0,
+ "tn": 455,
+ "n_attack": 67,
+ "n_normal": 462,
+ "build_seconds": 0.0003,
+ "infer_us_per_event": 0.492,
+ "detect_crashes": 0,
+ "evidence": "N8에서 공격과 정상을 가르는 것은 신원이 아니라 절차 맥락이다.\n\n신원 필드는 무의미하다. attack_root 67건 중 65건이 src_nf=AMF, user_agent=AMF,\ndst_nf=SCP 이고, 이는 정상 462건 중 AMF 발신분과 완전히 동일하다. 나머지 2건은\nSMF 를 사칭한다. src_nf 나 user_agent 를 읽는 규칙은 여기서 아무것도 구분하지 못한다.\n\n실제로 구분되는 것은 순서다. 정상 트래픽에서 /nudm-sdm/v2/{supi}/{am-data,\nsmf-select-data, ue-context-in-smf-data} 조회는 같은 가입자의\nPUT /nudm-uecm/v1/{supi}/registrations/amf-3gpp-access 직후에만 일어난다.\n등록 -> am-data -> smf-select-data -> ue-context-in-smf-data -> sdm-subscriptions\n가 한 묶음으로 같은 밀리초 안에 흐른다. 범위에 드는 정상 SDM 조회 160건의 등록 이후\n경과 시간은 중앙값 2ms, 95 분위수 18ms 였다. build 는 이 값을 재서 창 길이를\n1800ms 로 잡는다(18ms x 100, 1000~3000ms 로 제한).\n\n공격은 그 창 밖에 있다. attack_root 67건 중 63건은 해당 가입자의 등록을 한 번도\n보지 못한 시점에 조회를 보냈고, 나머지 4건도 등록 후 3.2초 / 40.8초 / 67.0초 /\n68.1초가 지난 뒤였다. 정상 95 분위수 18ms(최댓값 19ms)와 공격 최솟값 3230ms 사이는 170배 차이라,\n창 길이를 50ms~3000ms 어디에 두어도 TP 67 / FP 7 로 결과가 같다(직접 확인). 임계값을 이 캡처에 맞춰 외운 것이\n아니다.\n\n경로도 방증이 된다. attack_root 에는 정상 462건에 한 번도 없는\n/nudm-sdm/v2/{supi}/nssai 6건과 가입자 레코드 전체를 긁는 /nudm-sdm/v2/{supi} 2건이\n들어 있다. 다만 이 8건은 등록 창 조건만으로 이미 걸리므로 별도 조건은 두지 않았다.\n\nsm-data 를 범위에서 뺀 이유. sm-data 는 AMF 등록이 아니라 SMF 의 PDU 세션 수립\n때 조회되므로 등록 창에 묶이지 않는다. 정상 42건 중 17건이 창 밖이라 포함하면\n오탐이 7건에서 24건으로 늘고(정밀도 0.90 -> 0.74), 반대로 빼도 놓치는 공격은 없다\n(attack_root 중 sm-data 조회는 0건).\n\n학습 데이터 채점 결과(두 파일을 타임스탬프 순으로 합쳐 흘린 경우).\nattack_root 67/67 탐지, 오탐 7/462. 정밀도 0.905, 재현율 1.000, F1 0.950.\n오탐 7건은 전부 하나의 버스트다 — imsi-...704 에 대한 am-data 조회가 1.1초 간격으로\n반복되고, 공격 구간 첫 이벤트보다 겨우 1.1초 앞선다. 등록도 없고 간격도 경로도\n공격과 같아서 이 데이터만으로는 구별할 방법이 없다.\n\n스트림이 분리되어 들어와도 같다. 공격 파일만 흘리면 63건이 등록 기록 없음, 4건이\n창 밖으로 여전히 67/67 이고, 정상 파일만 흘리면 같은 7건만 발화한다. detect 는\n가입자당 타임스탬프 하나를 읽고 쓰는 해시 조회 한 번이라 이벤트당 비용이 상수다.",
+ "missed": [],
+ "false_alarms": [
+  {
+   "ts": 1788840711639,
+   "method": "GET",
+   "path": "/nudm-sdm/v2/imsi-999997777777704/am-data",
+   "src_nf": "AMF",
+   "user_agent": "AMF"
+  },
+  {
+   "ts": 1788840711640,
+   "method": "GET",
+   "path": "/nudm-sdm/v2/imsi-999997777777704/am-data",
+   "src_nf": "SCP",
+   "user_agent": "AMF"
+  },
+  {
+   "ts": 1788840712791,
+   "method": "GET",
+   "path": "/nudm-sdm/v2/imsi-999997777777704/am-data",
+   "src_nf": "AMF",
+   "user_agent": "AMF"
+  },
+  {
+   "ts": 1788840713895,
+   "method": "GET",
+   "path": "/nudm-sdm/v2/imsi-999997777777704/am-data",
+   "src_nf": "AMF",
+   "user_agent": "AMF"
+  },
+  {
+   "ts": 1788840715013,
+   "method": "GET",
+   "path": "/nudm-sdm/v2/imsi-999997777777704/am-data",
+   "src_nf": "AMF",
+   "user_agent": "AMF"
+  },
+  {
+   "ts": 1788840716138,
+   "method": "GET",
+   "path": "/nudm-sdm/v2/imsi-999997777777704/am-data",
+   "src_nf": "AMF",
+   "user_agent": "AMF"
+  },
+  {
+   "ts": 1788840717214,
+   "method": "GET",
+   "path": "/nudm-sdm/v2/imsi-999997777777704/am-data",
+   "src_nf": "AMF",
+   "user_agent": "AMF"
+  }
+ ]
+}

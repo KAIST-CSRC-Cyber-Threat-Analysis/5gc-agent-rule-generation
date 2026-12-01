@@ -1,0 +1,56 @@
+{
+ "ok": true,
+ "iface": "N35",
+ "f1": 0.9618,
+ "precision": 0.9692,
+ "recall": 0.9545,
+ "tp": 63,
+ "fp": 2,
+ "fn": 3,
+ "tn": 563,
+ "n_attack": 66,
+ "n_normal": 565,
+ "build_seconds": 0.0001,
+ "infer_us_per_event": 0.571,
+ "detect_crashes": 0,
+ "evidence": "\nData: 565 normal events, 145 attack events (66 attack_root + 79 attack_derived), N35.\n\nIDENTITY SEPARATES NOTHING. Normal is 284 (UDM->SCP, ua=UDM) + 281 (SCP->UDR, ua=UDM).\n64 of the 66 attack_root events are (UDM->SCP, ua=UDM) - byte-identical identity to\nnormal. Any rule reading src_nf / dst_nf / user_agent alone would have to fire on all\n284 normal client requests to catch them. So the rule reads relations instead.\n\nThe attack is a read-only sweep of the subscriber database: all 66 attack_root events\nare GETs (47 authentication-subscription, 8 sm-data, 5 am-data, 5 smf-selection,\n1 policy-data), spanning 12 distinct IMSIs in 113 seconds, with not one write.\n\n(1) PROCEDURE WINDOW - for provisioned-data / policy-data reads.\nA legitimate read of provisioned data happens inside a registration, which also writes\nto the UDR. Measured on the merged stream, time from a read back to the last write for\nthe *same* IMSI:\n  normal: 88 such reads, every one had a prior write; 84 within 1 s (median 2 ms),\n          86 within 15 s, the two stragglers at 25.9 s and 39.7 s.\n  attack: 19 such reads, 16 had no prior write for that IMSI at all, the other 3 at\n          27.9 s / 31.3 s / 42.5 s. ZERO within 15 s.\nSo \"no write for this IMSI in the last 15 s\" splits 19/19 attack from 86/88 normal.\nRequiring additionally that >= 2 distinct IMSIs are being read in the trailing 30 s\n(a sweep, not a single stray read) drops those last 2 normal reads to 0 false alarms,\nat the cost of the first 2 reads of the sm-data sweep - 17/19 caught, 0/88 normal.\n\n(2) AUTH-VECTOR FANOUT - for authentication-subscription reads, the bulk of the attack.\nThese start a procedure, so nothing precedes them to vouch for; but a real UDM fetches\nauth vectors for one UE at a time. Distinct IMSIs whose auth vectors were read in the\ntrailing 20 s (build() measures this on train_normal and sets the threshold to\nmax + 1 = 3 + 1 = 4):\n  normal: 32 reads, distribution 1:26  2:2  3:2  4:1  5:1  - and the only two that\n ",
+ "missed": [
+  {
+   "ts": 1788779281679,
+   "method": "GET",
+   "path": "/nudr-dr/v1/subscription-data/imsi-999997777777701/authentication-data/authentication-subscription",
+   "src_nf": "UDM",
+   "user_agent": "UDM"
+  },
+  {
+   "ts": 1788779359952,
+   "method": "GET",
+   "path": "/nudr-dr/v1/subscription-data/imsi-999997777777702/99999/provisioned-data/sm-data?single-nssai=%7B%22sst%22%3A1%7D&dnn=5g.internet",
+   "src_nf": "UDM",
+   "user_agent": "UDM"
+  },
+  {
+   "ts": 1788779363325,
+   "method": "GET",
+   "path": "/nudr-dr/v1/subscription-data/imsi-999997777777702/99999/provisioned-data/sm-data",
+   "src_nf": "UDM",
+   "user_agent": "UDM"
+  }
+ ],
+ "false_alarms": [
+  {
+   "ts": 1788779292700,
+   "method": "GET",
+   "path": "/nudr-dr/v1/subscription-data/imsi-999997777777702/authentication-data/authentication-subscription",
+   "src_nf": "UDM",
+   "user_agent": "UDM"
+  },
+  {
+   "ts": 1788779371270,
+   "method": "GET",
+   "path": "/nudr-dr/v1/subscription-data/imsi-999997777777703/authentication-data/authentication-subscription",
+   "src_nf": "UDM",
+   "user_agent": "UDM"
+  }
+ ]
+}

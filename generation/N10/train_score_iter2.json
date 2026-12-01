@@ -1,0 +1,27 @@
+{
+ "ok": true,
+ "iface": "N10",
+ "f1": 0.9926,
+ "precision": 0.9853,
+ "recall": 1.0,
+ "tp": 67,
+ "fp": 1,
+ "fn": 0,
+ "tn": 150,
+ "n_attack": 67,
+ "n_normal": 151,
+ "build_seconds": 0.0001,
+ "infer_us_per_event": 0.547,
+ "detect_crashes": 0,
+ "evidence": "\n학습 데이터에서 실제로 센 값들이다 (attack_root 67건, attack_derived 116건, normal 151건).\n\n1) 신원 필드는 아무것도 가르지 않는다.\n   normal 151건은 전부 user_agent=SMF 이고 클라이언트 요청은 모두 src_nf=SMF 다.\n   attack_root 67건도 65건이 src_nf=SMF/user_agent=SMF, 나머지 2건이 AMF 다.\n   경로도 겹친다 — attack_root 57건이 normal 에도 47건 있는\n   GET /nudm-sdm/v2/{imsi}/sm-data 이고 쿼리스트링까지 같은 모양이다.\n   즉 값만으로는 구분이 불가능하다.\n\n2) 가르는 것은 \"그 조회가 등록 절차에 묶여 있는가\" 이다.\n   normal 151건의 오퍼레이션은 딱 셋이다 — GET sm-data 47, PUT smf-registrations 50,\n   DELETE smf-registrations 54 (PUT/DELETE 의 절반씩은 SCP->UDM 되물음 홉이라\n   클라이언트 요청으로는 GET 47 / PUT 25 / DELETE 27 이다).\n   정상은 항상 같은 가입자로 GET -> 35ms 뒤 PUT -> 7초 뒤 DELETE 로 돈다.\n   attack_root 67건에는 PUT/DELETE 가 단 한 건도 없다. 순수 조회뿐이다.\n\n   \"묶였다\" = 그 가입자의 등록이 열려 있거나(PUT 후 DELETE 전), 마지막 uecm 쓰기가\n   2초 이내다. 이 기준으로 세면\n     normal  조회 47건 중 15건이 묶여 있고 32건이 묶여 있지 않다\n     attack  조회 67건은 0건이 묶여 있다\n   (normal 에도 1.1초 간격 연속 조회 버스트가 한 번 있는데 — imsi-...706 을 7.6초 동안\n    6번 — PUT 과 DELETE 사이 구간이라 묶인 것으로 분류된다.)\n\n3) 묶이지 않은 조회는 normal 에도 32건 있으니 그 자체로는 근거가 못 된다.\n   대신 '묶이지 않은 조회끼리의 시간 간격'이 완전히 갈린다.\n     normal 만 재생 : 간격 31건, 최소 31.94초, 그 다음이 39.17초,\n                      이후는 39초대·46초대·78초대에 몰려 있다\n                      (정상 가입자 절차가 약 78초 주기로 돌고, 절차 안의 재조회는\n                       2)의 기준으로 묶인 것으로 걸러지기 때문이다)\n     attack 만 재생 : 간격 66건, 최소 0.29초 / 중앙값 1.19초 / 최대 6.57초\n   겹치는 구간이 없다. 같은 가입자끼리로 좁혀도\n     normal 최소 39.22초 vs attack 55건 중 29건이 5초 이내다.\n\n   그래서 build 가 정상에서 관측된 최소 간격을 읽어 절반으로 나눠 임계값을 잡는다 —\n   이 학습 데이터에서는 가입자 무관 15.97초, 같은 가입자 19.61초가 나온다.\n   공격 최대 6.57초와 정상 최소 31.94초 사이에 있고 양쪽에 2배 이상 여유가 있다.\n\n4) 보조 조건 — normal 클라이언트 트래픽에 한 번도 없던 오퍼레이션.\n   GET /nudm-sdm/v2/{imsi}/smf-select-data (attack_root 5건)와\n   GET /nudm-uecm/v1/{imsi}/registrations/smf-registrations/{n} (attack_root 5건)는\n   normal 151건에 0건이다. 다만 smf-select-data 는 원래 정당한 N10 호출이라\n   단독으로는 발화시키지 않고, 묶이지 않은 조회가 3배 창(47.9초) 안에 또 있을 때만\n   발화한다. 학습 데이터에서는 이 10건이 이미 3)에 전부 걸리므로 추가 탐지는 0건이다.\n   느리게 도는 스캔에 대한 보험일 뿐이다.\n\n측정 결과:\n  normal 151건만 재생        : 발화 0건\n  attack 183건만 재생        : ",
+ "missed": [],
+ "false_alarms": [
+  {
+   "ts": 1788840945630,
+   "method": "GET",
+   "path": "/nudm-sdm/v2/imsi-999997777777707/sm-data?single-nssai=%7B%22sst%22%3A1%7D&dnn=5g.internet",
+   "src_nf": "SMF",
+   "user_agent": "SMF"
+  }
+ ]
+}

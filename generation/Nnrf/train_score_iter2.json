@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "iface": "Nnrf",
+ "f1": 1.0,
+ "precision": 1.0,
+ "recall": 1.0,
+ "tp": 63,
+ "fp": 0,
+ "fn": 0,
+ "tn": 500,
+ "n_attack": 63,
+ "n_normal": 500,
+ "build_seconds": 0.0003,
+ "infer_us_per_event": 0.709,
+ "detect_crashes": 0,
+ "evidence": "\nInterface Nnrf, 63 attack_root / 500 normal events in training.  src_nf and\nuser_agent do not separate anything: AMF appears as the sender of 58 of 63\nattack roots and also of 42 normal events, and user_agent always just echoes the\nclaimed NF.  So the rule reads relations instead.\n\nThe attack is NF-profile harvesting, and it separates on three counts.\n\n1. nnrf-nfm profile reads (45 of the 63 roots).  In the 500 normal events every\n   proxied nnrf-nfm request is a consumer maintaining its own entry -- 68 PUT,\n   74 PATCH, 212 POST /subscriptions, plus 72 POST /nf-status-notify -- and the only GETs on\n   /nnrf-nfm/v1/nf-instances are 13 events sent UDM -> NRF *directly*\n   (dst_nf=NRF): one paged listing (?limit=200) followed by one read of each\n   profile, never the same profile twice.  The attack's reads are the opposite\n   on all three counts: 44 of 45 arrive at the proxy (dst_nf=SCP) rather than at\n   the NRF, 6 list the whole inventory with no paging parameter at all\n   (normal: 0), and 34 re-read a profile the same caller already read within\n   180 s (normal: 0 repeats).  Each of those three conditions fires on 0 of 500\n   normal events; together they cover all 45.\n\n2. nnrf-disc queries (18 of the 63 roots).  Normal discovery draws only 8\n   (requester-nf-type, target-nf-type) pairs -- AMF->AUSF, AMF->PCF, AMF->UDM,\n   SMF->PCF, SMF->AMF, PCF->BSF, UDM->UDR, SCP->UDM -- and 49 of 61 also name\n   the service wanted (service-names).  Nine attack queries use pairs outside\n   that graph (AMF->BSF, AMF->UPF, AMF->UDR, SMF->UPF, SMF->UDR, SMF->BSF,\n   UDR->UDM) with no service-names: an AMF has no procedure that needs a BSF or\n   a UPF profile.  Four more omit requester-nf-type entirely -- 0 of 61 normal\n   discovery queries do that -- and the 4 that immediately follow such a probe\n   for the same target type (within 60 s) are caught as its follow-ups.\n\n3. Topology (1 of the 63 roots).  The last discovery query of the UDM sweep is\n   src_nf=SCP, dst_nf=SCP -- the pro",
+ "missed": [],
+ "false_alarms": []
+}

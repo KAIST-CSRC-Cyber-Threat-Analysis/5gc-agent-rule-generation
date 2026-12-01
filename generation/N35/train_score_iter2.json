@@ -1,0 +1,34 @@
+{
+ "ok": true,
+ "iface": "N35",
+ "f1": 0.9851,
+ "precision": 0.9706,
+ "recall": 1.0,
+ "tp": 66,
+ "fp": 2,
+ "fn": 0,
+ "tn": 563,
+ "n_attack": 66,
+ "n_normal": 565,
+ "build_seconds": 0.0001,
+ "infer_us_per_event": 0.444,
+ "detect_crashes": 0,
+ "evidence": "\nData: 565 normal events, 145 attack events (66 attack_root + 79 attack_derived).\n\nIDENTITY SEPARATES NOTHING. Normal is 284 (UDM->SCP) + 281 (SCP->UDR), every one\nuser_agent \"UDM\". 64 of the 66 attack_root events are (UDM->SCP, ua=UDM) - byte\nidentical to normal; the other two are (PCF->SCP) and (UDM->UDR). A rule reading\nsrc_nf / dst_nf / user_agent would have to fire on all 284 normal client requests\nto catch them, so this rule reads relations instead.\n\nThe attack is a read-only sweep: all 66 attack_root events are GETs (47\nauthentication-subscription, 8 sm-data, 5 am-data, 5 smf-selection, 1 policy-data\nam-data), 12 distinct IMSIs in 113 s, not one write. Normal traffic on this\ninterface is the opposite shape - 25 registration bursts in which a GET is always\nwithin ~250 ms of a PUT/PATCH/DELETE for the same IMSI.\n\n(1) SWEEP WIDTH - distinct IMSIs whose auth vectors were read in a 30 s window,\ncounting the request being judged. build() measures this on train_normal and sets\nthe threshold to widest + 1.\n  train_normal alone: 32 auth reads, distribution 1:28  2:2  3:2 - widest 3, so\n    sweep_min = 4, and replaying the 565 normal events alone raises 0 alarms.\n  merged stream: all 47 attack auth reads reach >= 4 (up to 11); 30 of 32 normal\n    auth reads stay below.\nThe 2 normal reads that do reach 4 are the heads of registrations that started\n*while* the attacker's sweep was running - at that instant the attacker has\nalready read 5 and 6 other subscribers in the last 30 s, so nothing in the past\nof those two events distinguishes them. They are the rule's only false alarms.\n\n(2) PROCEDURE WINDOW - for provisioned-data / policy-data reads. Time from the\nread back to the last write for the *same* IMSI, measured on the merged stream:\n  normal: 88 such reads, every one had a prior write, 86 of them within 15 s\n    (median 2 ms); the 2 stragglers sit at 25.9 s and 39.7 s.\n  attack: 19 such reads, 16 had no write for that IMSI at all, the other 3 at\n    27.9 s / 31.3 s / ",
+ "missed": [],
+ "false_alarms": [
+  {
+   "ts": 1788779292700,
+   "method": "GET",
+   "path": "/nudr-dr/v1/subscription-data/imsi-999997777777702/authentication-data/authentication-subscription",
+   "src_nf": "UDM",
+   "user_agent": "UDM"
+  },
+  {
+   "ts": 1788779371270,
+   "method": "GET",
+   "path": "/nudr-dr/v1/subscription-data/imsi-999997777777703/authentication-data/authentication-subscription",
+   "src_nf": "UDM",
+   "user_agent": "UDM"
+  }
+ ]
+}

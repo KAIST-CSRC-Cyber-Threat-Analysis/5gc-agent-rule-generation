@@ -1,0 +1,27 @@
+{
+ "ok": true,
+ "iface": "N10",
+ "f1": 0.9926,
+ "precision": 0.9853,
+ "recall": 1.0,
+ "tp": 67,
+ "fp": 1,
+ "fn": 0,
+ "tn": 150,
+ "n_attack": 67,
+ "n_normal": 151,
+ "build_seconds": 0.0001,
+ "infer_us_per_event": 0.842,
+ "detect_crashes": 0,
+ "evidence": "\n학습 데이터에서 실제로 센 값들이다 (attack_root 67건, attack_derived 116건, normal 151건).\n\n1) 신원 필드는 아무것도 가르지 않는다.\n   normal 151건은 전부 user_agent=SMF 이고 클라이언트 요청은 모두 src_nf=SMF·dst_nf=SCP 다.\n   attack_root 67건도 64건이 src_nf=SMF/user_agent=SMF 다.\n   경로도 겹친다 — attack_root 54건이 normal 에 47건 있는 GET /nudm-sdm/v2/{imsi}/sm-data 이고\n   쿼리스트링(single-nssai=…&dnn=5g.internet)까지 글자 단위로 같다.\n   값만 보면 구분이 불가능하다.\n\n2) 가르는 것은 \"그 조회가 등록 절차에 묶여 있는가\" 이다.\n   normal 의 오퍼레이션은 딱 셋 — GET sm-data 47, PUT smf-registrations 50,\n   DELETE smf-registrations 54 (PUT/DELETE 는 절반이 SCP->UDM 되물음 홉이라\n   클라이언트 요청만 세면 GET 47 / PUT 25 / DELETE 27 이다).\n   정상은 언제나 같은 가입자로 GET -> 35ms 뒤 PUT -> 7초 뒤 DELETE 로 돈다.\n   attack_root 67건에는 PUT/DELETE 가 한 건도 없다. 순수 조회뿐이다.\n\n   \"묶였다\" = 그 가입자의 등록이 열려 있거나(PUT 후 DELETE 전) 마지막 uecm 쓰기가 2초 이내다.\n   이 기준으로 세면  normal 조회 47건 중 15건이 묶여 있고 32건이 묶여 있지 않다.\n   attack_root 67건은 0건이 묶여 있다.\n   (normal 에도 1.1초 간격 연속 조회 버스트가 한 번 있다 — imsi-…706 을 7.6초 동안 6번 —\n    이건 PUT 과 DELETE 사이 구간이라 묶인 것으로 걸러진다.)\n\n3) 묶이지 않은 조회는 normal 에도 32건 있으니 그것만으로는 근거가 못 된다.\n   그 32건의 '밀도'와 '확산'을 재면 완전히 갈린다.\n     normal 만 재생 : 연속 간격 최소 31.94초(다음이 39.17초),\n                      30초 창 안 조회 최대 1건 / 가입자 최대 1명\n     attack 만 재생 : 연속 간격 최소 0.29초·중앙값 1.19초,\n                      30초 창 안 조회 최대 30건 / 가입자 최대 11명\n   그래서 build 가 정상에서 잰 값으로 임계를 잡는다 — 간격 15.97초(최소값의 절반),\n   창 안 건수 3건, 창 안 가입자 3명 (둘 다 정상 최대치 +1 과 하한 3 중 큰 값).\n   공격은 창 안 건수가 3건 이상인 구간이 66/67, 가입자 3명 이상이 55/67 이다.\n\n4) 보조 조건 — 정상이 한 번도 만들지 않는 모양. 느린 스캔에 대비한 것으로,\n   이 학습 데이터에서는 셋 다 3)의 밀도 조건에도 걸린다.\n     GET /nudm-sdm/v2/{imsi}/smf-select-data          attack_root 5건 / normal 0건\n     GET /nudm-uecm/v1/{imsi}/registrations/smf-…/{n} attack_root 5건 / normal 0건\n     dnn 없는 sm-data 조회                            attack_root 5건 / normal 0건 (정상 47건은 전부 dnn+snssai 로 범위를 좁힌다)\n     dst_nf 가 SCP 가 아닌 요청(UDM 직타)             attack_root 1건 / normal 0건\n\n5) 정상·공격을 실제 수집 순서대로 합쳐 돌린 결과 — TP 67 / FP 1 / FN 0 (P 0.985, R 1.000, F1 0.993).\n   유일한 FP 는 스캔이 한창일 때 도착한 진짜 등록 시작 조회다 (imsi-…707, 스캔의 같은\n   가입자 ",
+ "missed": [],
+ "false_alarms": [
+  {
+   "ts": 1788840945630,
+   "method": "GET",
+   "path": "/nudm-sdm/v2/imsi-999997777777707/sm-data?single-nssai=%7B%22sst%22%3A1%7D&dnn=5g.internet",
+   "src_nf": "SMF",
+   "user_agent": "SMF"
+  }
+ ]
+}

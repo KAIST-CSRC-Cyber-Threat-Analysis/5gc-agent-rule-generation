@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "iface": "Nnrf",
+ "f1": 1.0,
+ "precision": 1.0,
+ "recall": 1.0,
+ "tp": 63,
+ "fp": 0,
+ "fn": 0,
+ "tn": 500,
+ "n_attack": 63,
+ "n_normal": 500,
+ "build_seconds": 0.0003,
+ "infer_us_per_event": 0.739,
+ "detect_crashes": 0,
+ "evidence": "\nNnrf, training set = 63 attack_root + 110 attack_derived + 500 normal.\n\nIdentity does not separate and the rule never branches on it.  The 63 roots are\nsent by src_nf AMF (58), SMF (3), SCP (1), UDR (1), with user_agent always\nechoing the same name; the same four names send normal traffic too -- SCP 287,\nAMF 42, SMF 28, UDR 12.  Every condition below is a relation, and each fires on\n0 of the 500 normal events.\n\nAll 63 roots are GETs: 45 on /nnrf-nfm/v1/nf-instances, 18 on\n/nnrf-disc/v1/nf-instances.\n\n--- Profile reads: 45 of 63 roots ---\n\nNormal nnrf-nfm traffic is consumers maintaining their own entry: 212 POST\n/subscriptions, 74 PATCH, 72 POST /nf-status-notify, 68 PUT.  The only 13 GETs\nare one client sweeping the inventory, and the shape of that sweep is what the\nrule keys on -- three independent properties, each 0/13 on normal:\n\n  * bounded listing.  Both normal collection listings carry a paging parameter\n    (?limit=200); 0 of 2 are unbounded.  All 6 attack listings have no query\n    string whatsoever -- an unbounded dump of the whole inventory.\n  * each profile once.  The normal sweep reads 11 profiles, 11 distinct, 0\n    re-reads.  The attack issues 39 profile reads but touches only 10 distinct\n    profiles: 29 of the 39 are re-reads by the same caller, and two profiles are\n    pulled 7 times each.\n  * reads follow one listing.  The attack re-lists 6 times and pulls profiles\n    between listings, so all 10 of its first-reads fall within 120 s of that\n    same caller's own unbounded dump (widest gap 36.5 s).\n\nThose three flag 45 of 45 and 0 of 13 using only the request itself and the\ncaller's own recent history -- no NF name, no destination.  They are mutually\nredundant: ablating the re-read test still gives 63/63, and so does ablating the\nharvest-window test.  A fourth, weaker condition (a profile read addressed\nsomewhere reads are never addressed -- all 13 normal reads go to dst_nf=NRF,\n44 of 45 attack reads stop at the proxy) is kept only as insurance ag",
+ "missed": [],
+ "false_alarms": []
+}

@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "iface": "N12",
+ "f1": 1.0,
+ "precision": 1.0,
+ "recall": 1.0,
+ "tp": 60,
+ "fp": 0,
+ "fn": 0,
+ "tn": 249,
+ "n_attack": 60,
+ "n_normal": 249,
+ "build_seconds": 0.0001,
+ "infer_us_per_event": 0.755,
+ "detect_crashes": 0,
+ "evidence": "\nIdentity does not separate anything here, exactly as the deployment notes warn.\n58 of the 60 attack_root events are (src_nf=AMF, dst_nf=SCP, user_agent=AMF) -- byte for\nbyte the same triple as all 33 AMF-origin normal initiations; the other 2 claim SMF in\nboth src_nf and user_agent. src_addr, src_port, dst_addr, dst_port and session are null\non all 60 roots and on all 249 normal events, so they separate nothing either. A rule\nkeyed on identity would score 0 here.\n\nEvery scored attack_root is the same call as normal traffic: POST\n/nausf-auth/v1/ue-authentications on N12 (60/60 roots; normal has 59 POSTs to that path,\n33 from the AMF plus 26 SCP-forwarded copies, alongside PUT/DELETE 5g-aka-confirmation\nand a GET probe). So the rule keys on whether that call made sense at the moment it\narrived. Five signals, all learned from the normal profile in build(). Counts below are\nmeasured by replaying the two training files interleaved in timestamp order through\nbuild/detect; \"initiation\" means POST ue-authentications excluding the SCP-forwarded copy.\n\n1. Stacked unconfirmed procedures (59/60 roots, 0/249 normal).\n   Normal 5G-AKA here is POST -> PUT 5g-aka-confirmation -> DELETE. Across 20.7 hours and\n   33 normal initiations the number of simultaneously-unconfirmed procedures never\n   exceeded 1, and that holds at every window length I tested (30 s, 60 s, 120 s, 300 s\n   give identical results). The attack opens procedures and does not finish them: 60\n   initiations in 106.5 s against 3 confirmations. So \"2 or more outstanding\" is a\n   structural property of normal traffic, not a tuned number -- thresholds of 2 and 3 both\n   give 60 roots / 0 normal. I did not use a threshold of 1: one legitimate initiation at\n   ts=1788853579627 is never confirmed in the capture and lingers 5330 ms, so a threshold\n   of 1 fires on 2 normal events. That is a real false positive I measured and removed.\n\n2. Initiation inter-arrival below the learned floor (50/60 roots, 0/249 normal).\n   buil",
+ "missed": [],
+ "false_alarms": []
+}

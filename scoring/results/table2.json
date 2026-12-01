@@ -1,0 +1,112 @@
+[
+ {
+  "method": "Proposed (rules + baseline layer)",
+  "attempts": "50/50",
+  "requests": "291/307",
+  "false_alarms": 0,
+  "normal_requests": 1572,
+  "alarm_at_first_request": 40,
+  "max_requests_before_first_alarm": 3,
+  "time_us_mean": 2.86,
+  "time_us_std": 3.56
+ },
+ {
+  "method": "Generated rules only",
+  "attempts": "49/50",
+  "requests": "290/307",
+  "false_alarms": 0,
+  "normal_requests": 1572,
+  "alarm_at_first_request": 39,
+  "max_requests_before_first_alarm": 3,
+  "time_us_mean": 0.82,
+  "time_us_std": 1.18
+ },
+ {
+  "method": "Baseline layer only",
+  "attempts": "25/50",
+  "requests": "44/307",
+  "false_alarms": 0,
+  "normal_requests": 1572,
+  "alarm_at_first_request": 19,
+  "max_requests_before_first_alarm": 5,
+  "time_us_mean": null,
+  "time_us_std": null
+ },
+ {
+  "method": "LLM judging directly",
+  "attempts": "50/50",
+  "requests": "306/307",
+  "false_alarms": 14,
+  "normal_requests": 1572,
+  "alarm_at_first_request": 49,
+  "max_requests_before_first_alarm": 1,
+  "time_us_mean": 316354,
+  "time_us_std": null
+ },
+ {
+  "method": "Logistic regression",
+  "attempts": "49/50",
+  "requests": "250/307",
+  "false_alarms": 0,
+  "normal_requests": 1572,
+  "alarm_at_first_request": 37,
+  "max_requests_before_first_alarm": 6,
+  "time_us_mean": 189.87,
+  "time_us_std": 82.07
+ },
+ {
+  "method": "Multilayer perceptron",
+  "attempts": "47/50",
+  "requests": "229/307",
+  "false_alarms": 0,
+  "normal_requests": 1572,
+  "alarm_at_first_request": 36,
+  "max_requests_before_first_alarm": 8,
+  "time_us_mean": 159.35,
+  "time_us_std": 31.87
+ },
+ {
+  "method": "Random forest",
+  "attempts": "44/50",
+  "requests": "216/307",
+  "false_alarms": 0,
+  "normal_requests": 1572,
+  "alarm_at_first_request": 32,
+  "max_requests_before_first_alarm": 6,
+  "time_us_mean": 24550.92,
+  "time_us_std": 1923.4
+ },
+ {
+  "method": "Decision tree",
+  "attempts": "35/50",
+  "requests": "188/307",
+  "false_alarms": 1,
+  "normal_requests": 1572,
+  "alarm_at_first_request": 26,
+  "max_requests_before_first_alarm": 7,
+  "time_us_mean": 136.78,
+  "time_us_std": 29.83
+ },
+ {
+  "method": "GET is an attack",
+  "attempts": "44/50",
+  "requests": "262/307",
+  "false_alarms": 207,
+  "normal_requests": 1572,
+  "alarm_at_first_request": 44,
+  "max_requests_before_first_alarm": 0,
+  "time_us_mean": 0.06,
+  "time_us_std": 0.02
+ },
+ {
+  "method": "Sender unseen in training",
+  "attempts": "8/50",
+  "requests": "15/307",
+  "false_alarms": 0,
+  "normal_requests": 1572,
+  "alarm_at_first_request": 8,
+  "max_requests_before_first_alarm": 0,
+  "time_us_mean": 0.1,
+  "time_us_std": 0.03
+ }
+]

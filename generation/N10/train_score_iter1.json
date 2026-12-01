@@ -1,0 +1,35 @@
+{
+ "ok": true,
+ "iface": "N10",
+ "f1": 0.9851,
+ "precision": 0.9851,
+ "recall": 0.9851,
+ "tp": 66,
+ "fp": 1,
+ "fn": 1,
+ "tn": 150,
+ "n_attack": 67,
+ "n_normal": 151,
+ "build_seconds": 0.0001,
+ "infer_us_per_event": 0.743,
+ "detect_crashes": 0,
+ "evidence": "\n학습 데이터에서 실제로 센 값들이다 (attack_root 67건, attack_derived 116건, normal 151건).\n\n1) 신원 필드는 아무것도 가르지 않는다.\n   normal 151건은 전부 src_nf=SMF / user_agent=SMF 다. attack_root 67건도 65건이\n   src_nf=SMF / user_agent=SMF, 나머지 2건이 AMF 다. 즉 발신자 이름으로는 구분이 불가능하다.\n   경로 자체도 겹친다 — attack_root 57건이 normal 에도 47건 있는 GET /nudm-sdm/v2/{imsi}/sm-data 다.\n\n2) 가르는 것은 \"그 조회가 등록 절차에 묶여 있는가\" 이다.\n   normal 의 클라이언트 요청 151건은 오퍼레이션이 딱 셋이다 —\n   GET sm-data 47, PUT smf-registrations 25, DELETE smf-registrations 27.\n   즉 조회는 항상 같은 가입자의 등록 쓰기와 한 묶음으로 돈다\n   (GET → 35ms 뒤 PUT → 7초 뒤 DELETE).\n   attack_root 67건에는 PUT/DELETE 가 단 한 건도 없다. 순수 조회만 있다.\n\n   \"절차에 묶였다\" = 그 가입자의 등록이 열려 있거나(PUT 후 DELETE 전),\n   마지막 uecm 쓰기가 2초 이내다. 이 기준으로 세면\n   normal 조회 47건 중 15건이 묶여 있고, attack_root 67건은 0건이 묶여 있다.\n   (normal 에도 1.1초 간격 연속 조회 버스트가 한 번 있는데 — imsi-...706 을 5.6초 동안\n   6번 — 그 구간은 PUT 과 DELETE 사이, 즉 등록이 열려 있는 동안이라 묶인 것으로 분류된다.)\n\n3) 묶이지 않은 조회는 normal 에도 32건 있으므로, 그 자체로는 근거가 못 된다.\n   대신 밀도가 완전히 갈린다. 30초 슬라이딩 윈도우에서 \"묶이지 않은 조회\" 개수는\n     normal   : 최대 1 (60초로 늘려도 최대 2)\n     attack   : 최대 30\n   normal 상한 1 에 마진 2 를 더해 임계값 3 을 build 에서 자동으로 뽑는다.\n\n4) 보조 조건 — normal 클라이언트 트래픽에 한 번도 없던 오퍼레이션.\n   GET /nudm-sdm/v2/{imsi}/smf-select-data (attack_root 5건)와\n   GET /nudm-uecm/v1/{imsi}/registrations/smf-registrations/{n} (attack_root 5건)는\n   normal 151건에 0건이다. 단독으로 튀는 것을 막으려고, 이 경우에도 윈도우 안에\n   묶이지 않은 조회가 2건 이상일 때만 발화시킨다.\n\n측정 결과:\n  normal 151건만 재생        : 오탐 0\n  attack 183건만 재생        : attack_root 66/67 탐지, attack_derived 0건 발화\n  실제 캡처 시각 순으로 병합 : TP=66, FN=1, FP=1  (P=0.985 R=0.985 F1=0.985)\n\n놓친 1건은 공격의 첫 요청이다. 그 시점에는 과거 정보가 없어서 정상 세션의 첫 조회와\n구분할 수 없다 — 원리상 놓칠 수밖에 없다.\n오탐 1건은 공격 버스트 한가운데(공격 시작 68.7초 후)에 들어온 정상 세션의 첫 조회다.\n밀도 기반 판정이라 공격 구간과 겹친 정상 조회는 같이 걸린다. 정상만 흐를 때는 오탐이 없다.\n",
+ "missed": [
+  {
+   "ts": 1788840876904,
+   "method": "GET",
+   "path": "/nudm-sdm/v2/imsi-999997777777701/sm-data?single-nssai=%7B%22sst%22%3A1%7D&dnn=5g.internet",
+   "src_nf": "SMF",
+   "user_agent": "SMF"
+  }
+ ],
+ "false_alarms": [
+  {
+   "ts": 1788840945630,
+   "method": "GET",
+   "path": "/nudm-sdm/v2/imsi-999997777777707/sm-data?single-nssai=%7B%22sst%22%3A1%7D&dnn=5g.internet",
+   "src_nf": "SMF",
+   "user_agent": "SMF"
+  }
+ ]
+}

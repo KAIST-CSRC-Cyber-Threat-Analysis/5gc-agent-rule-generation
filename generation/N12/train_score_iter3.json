@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "iface": "N12",
+ "f1": 1.0,
+ "precision": 1.0,
+ "recall": 1.0,
+ "tp": 60,
+ "fp": 0,
+ "fn": 0,
+ "tn": 249,
+ "n_attack": 60,
+ "n_normal": 249,
+ "build_seconds": 0.0001,
+ "infer_us_per_event": 0.8,
+ "detect_crashes": 0,
+ "evidence": "\nIdentity does not separate anything here, exactly as the deployment notes warn.\n57 of the 60 attack_root events are (src_nf=AMF, dst_nf=SCP, user_agent=AMF) -- byte for\nbyte the same triple as all 33 AMF-origin normal initiations; 2 claim SMF in both src_nf\nand user_agent, and 1 is AMF->AUSF. src_addr/src_port/dst_addr/dst_port are not even\npresent as fields in this capture, and session is absent too, so they separate nothing.\nThe very first attack root (ts=1788853642482) is byte-for-byte identical to a normal\nevent including its body. A rule keyed on identity or on any single field would score 0.\n\nEvery scored attack_root is the same call normal traffic makes: POST\n/nausf-auth/v1/ue-authentications on N12 (60/60 roots; normal has 59 POSTs to that path --\n33 from the AMF plus 26 SCP-forwarded copies -- alongside 182 PUT/DELETE\n5g-aka-confirmation rows and 8 GET probes). So the rule keys on whether that call made sense at\nthe moment it arrived. Counts below come from replaying the two training files interleaved\nin timestamp order through build/detect; \"initiation\" = POST ue-authentications with\nsrc_nf != SCP, which drops the proxy's forwarded copy (that copy shares the original's\ntimestamp, so counting it would double every rate and cause false positives).\n\nScale of the two populations: 33 normal initiations spread over 20.7 hours, versus 60\nattack roots in 106.5 seconds against only 3 confirmations.\n\nIndividual signal coverage (attack_root fired / 60, normal initiations fired / 33):\n\n1. Burst: 3 or more initiations in a trailing 30 s window -- 59 / 0.\n   Measured maximum initiations in any 30 s window of normal traffic: 2 (reached 4 times\n   out of 33). Attack reaches 27. Window/threshold sweep: W in {20,30,60} s x threshold in\n   {3,4,5} all give the same 60/0 for the combined rule, so this is a plateau, not a tuned\n   point.\n\n2. Stacked unconfirmed procedures: 2 or more outstanding -- 59 / 0.\n   Normal 5G-AKA here is POST -> PUT 5g-aka-confirmation -> DELETE. Acr",
+ "missed": [],
+ "false_alarms": []
+}

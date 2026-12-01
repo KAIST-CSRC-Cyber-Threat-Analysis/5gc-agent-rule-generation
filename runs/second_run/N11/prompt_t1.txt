@@ -1,0 +1,106 @@
+You are writing an intrusion-detection rule for one interface of a 5G core network.
+
+You are given **labeled traffic that was actually captured in a lab** — attack events and
+normal events from the same interface. Your job is to find what separates them and express
+it as executable code.
+
+## The deployment
+
+All service-based traffic is proxied through the Service Communication Proxy, so the sender
+on the wire is usually the proxy and the original caller only names itself in `user-agent` —
+**a value nobody verifies**. There is no TLS and no OAuth2. An adversary who reaches the
+proxy can claim to be any network function.
+
+This is why identity fields rarely separate anything here. Check for yourself: compare
+`src_nf` and `user_agent` between the attack and normal events you were given. If they are
+the same, a rule that reads them is worthless no matter how confident it looks.
+
+## Working directory
+
+Everything you create stays under the directory you were started in. **Never write outside
+it**, and never to `/tmp` or any absolute path. A round that touches a path outside its own
+directory is discarded, because the audit cannot then prove it ran in isolation.
+
+## What you are given
+
+```
+data/train_attack.jsonl   attack events, labeled     (150 events)
+data/train_normal.jsonl   normal events, same interface (968 events)
+data/schema.md            what each field means
+```
+
+Interface: **N11**
+
+**Scoring counts `attack_root` only.** The attack file labels each event as either
+`attack_root` — the request the adversary actually sent — or `attack_derived` — the follow-up
+the proxy made because of it. Only the former is scored, so aim your rule at those. The
+derived events are there as context: they show you how one request propagates.
+
+**This is all the traffic you get.** There is more traffic held back for evaluation, and you
+will never see it. So do not write conditions that memorise specific values from these files
+— a particular subscriber id, a source port, a timestamp. Those will not recur.
+
+## What to write
+
+One file, `rule.py`, with exactly this shape:
+
+```python
+IFACE = "N11"
+
+def build(train_normal):
+    """Called once before detection. Return whatever state `detect` needs.
+
+    `train_normal` is the list of normal events you were given. Use it to construct
+    whatever profile, index, or time window your rule depends on.
+    """
+    ...
+    return {...}
+
+def detect(event, ctx):
+    """Return True if this single event is part of an attack.
+
+    `event` is one event dict. `ctx` is what `build` returned.
+    """
+    ...
+    return False
+
+EVIDENCE = """Why this rule works, in your own words, with counts from the training data."""
+```
+
+**Why `build` and `detect` are separate.** `build` runs once at deployment; `detect` runs on
+every event. Keeping them apart lets the detection cost be measured honestly — a rule that
+does heavy work per event is not the fast rule it claims to be.
+
+`detect` may use anything `build` put in `ctx`, including state derived from the normal
+traffic. It may also keep per-event state across calls if you store it in `ctx` — events are
+delivered in timestamp order.
+
+## What makes a good rule here
+
+**Relations, not values.** The attacks in this data mostly use legitimate network function
+identities. What separates them is usually *context* — whether the call made sense at that
+moment, given what else was happening. Look for things like: does the subject of this
+request have an active procedure right now? Has this caller asked for this before? Is the
+rate or ordering out of line with what normal traffic does?
+
+**Normal traffic is the reference.** You have 968 normal events. They tell you what
+legitimate use of this interface looks like — which operations occur, in what sequence, at
+what rate, tied to which subscribers. A rule that fires on normal traffic is worse than
+useless, so check yours against all of them before you finish.
+
+**Precision matters as much as recall.** Firing on everything catches every attack and is
+worthless. The scoring is F1, so both sides count.
+
+**Say what you actually found.** `EVIDENCE` should cite counts you computed from the
+training files — "63 of 67 attack events fall outside any active procedure window, versus
+0 of 151 normal events". Do not write a plausible-sounding justification you did not verify.
+
+## How to work
+
+Read the data first. Run code to count things — how many distinct paths, which operations
+appear in normal but not attack, how the timestamps distribute. The separation is in the
+data, not in what you already believe about 5G.
+
+Then write `rule.py`, and **test it yourself** against both training files before you stop.
+
+

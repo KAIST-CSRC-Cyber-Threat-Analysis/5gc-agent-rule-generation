@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "iface": "N11",
+ "f1": 1.0,
+ "precision": 1.0,
+ "recall": 1.0,
+ "tp": 56,
+ "fp": 0,
+ "fn": 0,
+ "tn": 968,
+ "n_attack": 56,
+ "n_normal": 968,
+ "build_seconds": 0.0003,
+ "infer_us_per_event": 0.369,
+ "detect_crashes": 0,
+ "evidence": "N11 에서 신원은 아무것도 가르지 못한다. user_agent 는 attack_root 56건이 AMF 52 / UDM 3 /\nSMF 1 을 자칭하고, 정상 968건은 AMF 722 / SMF 246 이다. 공격이 쓴 이름은 전부 정상에도\n있는 이름이고, SCP 프록시 뒤라 아무도 검증하지 않는다. 경로 속 sm-context id 도 마찬가지다.\n공격이 건드린 id 는 1~8,10,11,12 인데 정상 트래픽도 id 1~37 을 전부 쓴다. 그래서 값이 아니라\n'그 요청이 그 순간 말이 되는가' 를 봤다.\n\n무엇이 갈리는가. N11 정상 트래픽 968건 중 961건이 POST(생성 173, modify 448, release 94,\nn1-n2-messages 192, sm-context-status 54)이고, 세션 내용을 읽는 요청은 단 7건 —\nGET /sm-contexts/{id} 뿐이며 그중 1건은 SCP 가 되물은 파생 구간이라 원본은 6건이다.\nPOST /sm-contexts/{id}/retrieve 는 정상 968건에 0번 나온다. 반면 attack_root 56건은\n전부 읽기다 (GET 34 + retrieve 22). 즉 이 인터페이스에서 읽기 자체가 희귀하다.\n\n그 희귀한 정상 읽기 6건은 모두 '진행 중인 절차에 붙어' 있었다. 같은 sm-context 의 직전\nmodify/release 로부터 0.6 / 1.9 / 3.0 / 4.2 / 5.4 / 6.5 초 떨어져 있었고 최대가 6483ms 다.\n그리고 정상은 어떤 60초 창에서도 서로 다른 컨텍스트를 1개까지만 읽었다 (6건 전부 id=1).\n공격은 둘 다 깬다. 97.5초 동안 11개 컨텍스트를 훑으면서, 대부분 그 컨텍스트에서 마지막\n절차가 돈 지 한참 지난 시점에 읽는다 (중앙값 41초, 최대 65957초).\n\n규칙은 이 두 관계만 본다. (A) 읽는 컨텍스트의 직전 절차가 stale_ms(정상 최대치 6483ms 의\n2배, 하한 15초) 보다 오래됐다. (B) 60초 창에서 읽힌 서로 다른 컨텍스트가 enum_distinct\n(정상 최대 1 + 2 = 3) 이상이다. 문턱은 build 가 정상 트래픽에서 직접 계산한다.\n\n검증 결과 (정상 968 + 공격 150 을 ts 순으로 합쳐 스트리밍):\n  attack_root  TP 56 / 56,  놓친 것 0\n  normal       FP 0 / 968   (정상만 흘렸을 때도 0)\n  precision 1.000, recall 1.000, F1 1.000\n두 조건은 서로를 메운다. A 단독 발화 4건, B 단독 발화 6건, 겹침 46건 — 어느 한쪽만으로는\n56건을 채우지 못한다. stale_ms 10~40초, enum_distinct 2~4 범위에서 결과는 56/0 으로\n동일해 문턱에 민감하지 않다. 파생 이벤트(attack_derived 94건) 에는 발화하지 않는다 —\nSCP 발신 구간을 걸러 원본 요청만 세기 때문이다.",
+ "missed": [],
+ "false_alarms": []
+}
