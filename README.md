@@ -7,7 +7,7 @@ Artifacts of the paper
 > ACM/SIGAPP Symposium on Applied Computing (SAC 2027)
 
 This repository holds the complete prompts given to the agent, the rules it generated
-together with their Evidence, the baseline security layer, and the scoring code.
+together with their Evidence, the baseline security rules, and the scoring code.
 
 ## Contents
 
