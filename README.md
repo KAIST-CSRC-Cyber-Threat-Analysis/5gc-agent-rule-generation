@@ -15,7 +15,7 @@ together with their Evidence, the baseline security layer, and the scoring code.
 |---|---|
 | `prompts/` | The prompt of every interface and every iteration, exactly as sent, and `schema.md`, the field description given with the data |
 | `rules/generated/` | The ten generated rules reported in the paper, one per interface |
-| `rules/baseline/` | The baseline security layer: `deployment.py` (operator's environment settings, given at deployment and not produced by the agent) and `spec/` (format rules that the agent generated from the environment settings and the 3GPP standard documents, without the collected data and without thresholds) |
+| `rules/baseline/` | The baseline security rules (the code calls them the baseline layer): `deployment.py` (operator's environment settings, given at deployment and not produced by the agent) and `spec/` (the rules that the agent generated from the environment settings and the 3GPP standard documents, without the collected data and without thresholds) |
 | `generation/` | The rule after each of the three iterations, its score on the training data, and the generation cost (`tokens.json`) |
 | `runs/second_run/` | The prompts and rules of an independent second generation run |
 | `evidence_en/` | English summaries of the Evidence of the ten generated rules |
